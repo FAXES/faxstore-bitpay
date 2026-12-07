@@ -1,0 +1,16 @@
+{
+  "id": "bitpay",
+  "name": "BitPay",
+  "author": "Weblutions",
+  "version": "1.0.0",
+  "min_faxstore_version": "3.4.0",
+  "backend": [
+    "bitpay.js"
+  ],
+  "css": [],
+  "ejs": [
+    "bitpay-settings.ejs"
+  ],
+  "js": [],
+  "npm": []
+}

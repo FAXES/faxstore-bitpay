@@ -1,0 +1,97 @@
+<%- include('../staff/__header', {title: 'BitPay'}) %>
+<% const c = bitpay.config, cur = settings.currency || '$'; %>
+<style>
+    .fsp { --fsp-border: var(--staffBorder, #3f4042); --fsp-muted: var(--staffGray, #b3b1b2); --fsp-panel: var(--navbg, #25272d); --fsp-bg: var(--bg, #1c1e24); --fsp-accent: var(--brightBlue, #00a6ff); }
+    .fsp-head { margin: 0.5rem 0 1rem; }
+    .fsp-head h2 { margin: 0; }
+    .fsp-intro { color: var(--fsp-muted); margin: 0.3rem 0 0; max-width: 48rem; }
+    .fsp-banner { padding: 0.75rem 1rem; border-radius: 0.6rem; margin-bottom: 1rem; border: 1px solid var(--orangeHover, #d17021); background: rgba(209, 112, 33, 0.12); }
+    .fsp-banner p { margin: 0; }
+    .fsp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+    .fsp-tile { background: var(--fsp-panel); border: 1px solid var(--fsp-border); border-radius: 0.8rem; padding: 0.9rem 1rem; min-width: 0; }
+    .fsp-tile h5 { margin: 0; color: var(--fsp-muted); font-weight: 500; font-size: 0.82rem; }
+    .fsp-tile strong { display: block; font-size: 1.6rem; line-height: 1.2; margin: 0.25rem 0 0.15rem; }
+    .fsp-tile small { color: var(--fsp-muted); font-size: 0.78rem; }
+    .fsp-tile-good { border-color: rgba(68, 209, 33, 0.45); background: rgba(68, 209, 33, 0.07); }
+    .fsp-tile-test { border-color: rgba(243, 212, 102, 0.45); background: rgba(243, 212, 102, 0.07); }
+    .fsp-card { background: var(--fsp-panel); border: 1px solid var(--fsp-border); border-radius: 0.8rem; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .fsp-card-head h3 { margin: 0; font-size: 1.05rem; }
+    .fsp-card-head p { margin: 0.2rem 0 0; color: var(--fsp-muted); font-size: 0.85rem; }
+    .fsp-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0.4rem 1.5rem; align-items: center; padding: 0.85rem 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+    .fsp-card-head + .fsp-field, .fsp-card-head + .fsp-steps { border-top: 0; margin-top: 0.4rem; }
+    .fsp-field label, .fsp-label { display: block; font-weight: 600; font-size: 0.92rem; margin: 0; }
+    .fsp-help { margin: 0.15rem 0 0; color: var(--fsp-muted); font-size: 0.8rem; line-height: 1.4; }
+    .fsp input[type="text"], .fsp input[type="password"] { margin: 0; width: 100%; }
+    .fsp-segment { display: inline-flex; padding: 0.2rem; gap: 0.2rem; border-radius: 0.6rem; background: var(--fsp-bg); border: 1px solid var(--fsp-border); }
+    .fsp-segment label { position: relative; cursor: pointer; margin: 0; }
+    .fsp-segment input { position: absolute; opacity: 0; pointer-events: none; }
+    .fsp-segment span { display: block; padding: 0.4rem 0.95rem; border-radius: 0.45rem; font-size: 0.85rem; color: var(--fsp-muted); transition: background-color 0.15s ease, color 0.15s ease; }
+    .fsp-segment label:hover span { color: var(--staffText, #fff); }
+    .fsp-segment input:checked + span { background: var(--staffAccentLight, #0c4c6e); color: var(--staffText, #fff); }
+    .fsp-segment input:focus-visible + span { outline: 2px solid var(--fsp-accent); }
+    .fsp-steps { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.6rem; font-size: 0.88rem; }
+    .fsp-steps li { display: flex; gap: 0.75rem; align-items: baseline; }
+    .fsp-steps b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--staffAccentLight, #0c4c6e); font-size: 0.75rem; }
+    .fsp-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; padding: 0.75rem 1rem; background: var(--fsp-panel); border: 1px solid var(--fsp-border); border-radius: 0.8rem; }
+    .fsp-savebar span { color: var(--fsp-muted); font-size: 0.85rem; margin-right: auto; }
+    .fsp-savebar .buttonSmall { margin: 0; width: auto; }
+    @media (max-width: 900px) { .fsp-field { grid-template-columns: 1fr; } }
+</style>
+
+<div class="fsp">
+    <div class="fsp-head">
+        <h2>BitPay</h2>
+        <p class="fsp-intro">Take crypto payments through BitPay and get paid out in your own currency.</p>
+    </div>
+
+    <div class="fsp-tiles">
+        <div class="fsp-tile <%= !bitpay.saved ? '' : c.test ? 'fsp-tile-test' : 'fsp-tile-good' %>"><h5>Mode</h5><strong><%= !bitpay.saved ? 'Not set up' : c.test ? 'Test' : 'Live' %></strong><small><%= !bitpay.saved ? 'Add your token below' : c.test ? 'Using test.bitpay.com' : 'Taking real payments' %></small></div>
+        <div class="fsp-tile"><h5>Payments</h5><strong><%= bitpay.month.count %></strong><small>In the last 30 days</small></div>
+        <div class="fsp-tile"><h5>Taken</h5><strong><%= cur %><%= Number(bitpay.month.total).toFixed(2) %></strong><small>In the last 30 days</small></div>
+    </div>
+
+    <% if(!bitpay.saved) { %>
+        <div class="fsp-banner"><p><i class="fa-solid fa-triangle-exclamation"></i> Add your BitPay API token to show crypto payments at checkout.</p></div>
+    <% } %>
+    <% if(!bitpay.https) { %>
+        <div class="fsp-banner"><p><i class="fa-solid fa-triangle-exclamation"></i> BitPay only sends payment updates to https addresses. Without https, orders complete when the customer comes back to your store after paying.</p></div>
+    <% } %>
+
+    <form method="post" action="/backend/bitpay/settings" autocomplete="off">
+        <section class="fsp-card">
+            <header class="fsp-card-head"><h3>Connection</h3><p>Make a token in BitPay under <strong>Payment Tools &gt; API Tokens</strong>, with <strong>Require Authentication</strong> turned off.</p></header>
+            <div class="fsp-field">
+                <div><span class="fsp-label">Mode</span><p class="fsp-help">Test uses test.bitpay.com. A token only works in the mode it was made in.</p></div>
+                <div>
+                    <div class="fsp-segment" role="radiogroup" aria-label="Mode">
+                        <label><input type="radio" name="mode" value="test" <%= c.test ? 'checked' : '' %>><span>Test</span></label>
+                        <label><input type="radio" name="mode" value="live" <%= !c.test ? 'checked' : '' %>><span>Live</span></label>
+                    </div>
+                </div>
+            </div>
+            <div class="fsp-field">
+                <div><label for="fsp-token">API token</label><p class="fsp-help">Saved tokens aren't shown again, so leave this blank to keep it.</p></div>
+                <input type="password" id="fsp-token" name="token" placeholder="<%= bitpay.saved ? 'Saved' : 'Your POS API token' %>" autocomplete="new-password">
+            </div>
+        </section>
+
+        <section class="fsp-card">
+            <header class="fsp-card-head"><h3>Checkout</h3><p>What customers see when they pick crypto.</p></header>
+            <div class="fsp-field">
+                <div><label for="fsp-label">Button label</label><p class="fsp-help">The text on the checkout button.</p></div>
+                <input type="text" id="fsp-label" name="label" value="<%= c.label %>" maxlength="60">
+            </div>
+        </section>
+
+        <section class="fsp-card">
+            <header class="fsp-card-head"><h3>How orders complete</h3><p>There's no webhook to set up in BitPay.</p></header>
+            <ol class="fsp-steps">
+                <li><b>1</b><span>The customer pays on BitPay's invoice page. Unpaid invoices expire after 15 minutes.</span></li>
+                <li><b>2</b><span>BitPay confirms the payment on the network, which usually takes less than an hour.</span></li>
+                <li><b>3</b><span>FaxStore checks the invoice with BitPay and gives the customer their order and receipt.</span></li>
+            </ol>
+        </section>
+        <div class="fsp-savebar"><span>Only the store owner can see these settings.</span><button type="submit" class="buttonSmall buttonGreen"><i class="fa-solid fa-check"></i> Save settings</button></div>
+    </form>
+</div>
+<%- include('../staff/__footer') %>
